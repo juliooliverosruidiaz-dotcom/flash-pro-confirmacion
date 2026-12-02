@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>FLASH PRO | JG VACILOFT</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #081222, #172b50);
+    font-family: Arial, sans-serif;
+    color: white;
+    padding: 20px;
+}
+.panel {
+    width: 100%;
+    max-width: 480px;
+    background: #15243d;
+    border: 1px solid #345786;
+    border-radius: 22px;
+    padding: 35px;
+    text-align: center;
+    box-shadow: 0 15px 50px #0006;
+}
+.logo {
+    font-size: 38px;
+    font-weight: bold;
+    font-style: italic;
+    color: #ffffff;
+}
+.pro {
+    color: #ff923b;
+}
+.marca {
+    color: #60a5fa;
+    letter-spacing: 3px;
+    font-weight: bold;
+}
+.simbolo {
+    font-size: 55px;
+    margin: 25px 0;
+    color: #4ade80;
+}
+p {
+    line-height: 1.7;
+    color: #cbd5e1;
+}
+.aviso {
+    background: #203654;
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 25px;
+}
+footer {
+    margin-top: 30px;
+    font-size: 12px;
+    color: #94a3b8;
+}
+</style>
+</head>
+<body>
+<main class="panel">
+    <div class="logo">FLASH <span class="pro">PRO</span></div>
+    <div class="marca">JG VACILOFT</div>
+    <div class="simbolo" id="simbolo">&#9889;</div>
+    <h2 id="titulo">Verificación de correo</h2>
+    <p id="mensaje">
+        Regresa a FLASH PRO para comprobar el estado
+        de tu cuenta.
+    </p>
+    <div class="aviso" id="aviso">
+        Recuerda que tu equipo debe ser autorizado
+        por el administrador.
+    </div>
+    <footer>
+        &copy; 2026 JG VACILOFT<br>
+        Automatización y optimización
+    </footer>
+</main>
+<script>
+const datos = new URLSearchParams(location.hash.slice(1));
+const consulta = new URLSearchParams(location.search);
+const error = datos.has("error") ||
+              datos.has("error_code") ||
+              consulta.has("error") ||
+              consulta.has("error_code");
+
+if (error) {
+    document.getElementById("simbolo").textContent = "!";
+    document.getElementById("titulo").textContent =
+        "Enlace no válido o vencido";
+    document.getElementById("mensaje").textContent =
+        "Solicita un nuevo correo de confirmación.";
+} else if (datos.has("access_token") &&
+           datos.get("type") === "signup") {
+    document.getElementById("simbolo").textContent = "✓";
+    document.getElementById("titulo").textContent =
+        "Confirmación procesada";
+    document.getElementById("mensaje").textContent =
+        "Ya puedes regresar a FLASH PRO e iniciar sesión.";
+}
+history.replaceState(null, "", location.pathname);
+</script>
+</body>
+</html>
