@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>FLASH PRO | JG VACILOFT</title>
+
 <style>
 * {
     box-sizing: border-box;
@@ -23,91 +24,245 @@ body {
 .panel {
     width: 100%;
     max-width: 480px;
-    background: #15243d;
-    border: 1px solid #345786;
-    border-radius: 22px;
+    background: #15243b;
+    border: 1px solid #405675;
+    border-radius: 24px;
     padding: 35px;
     text-align: center;
-    box-shadow: 0 15px 50px #0006;
+    box-shadow: 0 15px 45px #0005;
 }
 .logo {
     font-size: 38px;
     font-weight: bold;
     font-style: italic;
-    color: #ffffff;
 }
-.pro {
-    color: #ff923b;
+.logo span {
+    color: #ff963e;
 }
 .marca {
     color: #60a5fa;
-    letter-spacing: 3px;
+    letter-spacing: 4px;
     font-weight: bold;
 }
 .simbolo {
-    font-size: 55px;
+    font-size: 65px;
     margin: 25px 0;
-    color: #4ade80;
+}
+h2 {
+    font-size: 25px;
 }
 p {
-    line-height: 1.7;
-    color: #cbd5e1;
+    line-height: 1.6;
 }
 .aviso {
-    background: #203654;
+    background: #263c5e;
     border-radius: 12px;
     padding: 15px;
     margin-top: 25px;
 }
+input {
+    width: 100%;
+    padding: 14px;
+    margin: 8px 0;
+    background: #0d192c;
+    color: white;
+    border: 1px solid #506786;
+    border-radius: 8px;
+    font-size: 16px;
+}
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 8px;
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
 footer {
-    margin-top: 30px;
+    margin-top: 35px;
+    color: #a5b4cc;
     font-size: 12px;
-    color: #94a3b8;
+}
+[hidden] {
+    display: none !important;
 }
 </style>
 </head>
+
 <body>
-<main class="panel">
-    <div class="logo">FLASH <span class="pro">PRO</span></div>
+
+<div class="panel">
+    <div class="logo">FLASH <span>PRO</span></div>
     <div class="marca">JG VACILOFT</div>
-    <div class="simbolo" id="simbolo">&#9889;</div>
+
+    <div class="simbolo" id="simbolo">⚡</div>
+
     <h2 id="titulo">Verificación de correo</h2>
+
     <p id="mensaje">
-        Regresa a FLASH PRO para comprobar el estado
-        de tu cuenta.
+        Regresa a FLASH PRO para comprobar
+        el estado de tu cuenta.
     </p>
-    <div class="aviso" id="aviso">
+
+    <form id="formulario" hidden>
+        <input type="password"
+               id="clave"
+               placeholder="Nueva contraseña"
+               autocomplete="new-password"
+               minlength="8"
+               required>
+
+        <input type="password"
+               id="confirmar"
+               placeholder="Confirmar contraseña"
+               autocomplete="new-password"
+               minlength="8"
+               required>
+
+        <button type="submit" id="guardar">
+            Cambiar contraseña
+        </button>
+    </form>
+
+    <div class="aviso">
         Recuerda que tu equipo debe ser autorizado
         por el administrador.
     </div>
+
     <footer>
         &copy; 2026 JG VACILOFT<br>
         Automatización y optimización
     </footer>
-</main>
-<script>
-const datos = new URLSearchParams(location.hash.slice(1));
-const consulta = new URLSearchParams(location.search);
-const error = datos.has("error") ||
-              datos.has("error_code") ||
-              consulta.has("error") ||
-              consulta.has("error_code");
+</div>
 
-if (error) {
-    document.getElementById("simbolo").textContent = "!";
-    document.getElementById("titulo").textContent =
-        "Enlace no válido o vencido";
-    document.getElementById("mensaje").textContent =
-        "Solicita un nuevo correo de confirmación.";
-} else if (datos.has("access_token") &&
-           datos.get("type") === "signup") {
-    document.getElementById("simbolo").textContent = "✓";
-    document.getElementById("titulo").textContent =
-        "Confirmación procesada";
-    document.getElementById("mensaje").textContent =
-        "Ya puedes regresar a FLASH PRO e iniciar sesión.";
-}
+<script>
+const SUPABASE_URL =
+    "https://rxlgkfcuwfijhzvdvvbp.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_DRKkGRf-cXokuFYqJMzcnQ_N2XirQCk";
+
+const datos = new URLSearchParams(
+    window.location.hash.substring(1)
+);
+
+const consulta = new URLSearchParams(
+    window.location.search
+);
+
+const token = datos.get("access_token");
+const tipo = datos.get("type");
+
+const titulo = document.getElementById("titulo");
+const mensaje = document.getElementById("mensaje");
+const simbolo = document.getElementById("simbolo");
+const formulario = document.getElementById("formulario");
+const guardar = document.getElementById("guardar");
+
 history.replaceState(null, "", location.pathname);
+
+if (
+    datos.has("error") ||
+    datos.has("error_code") ||
+    consulta.has("error") ||
+    consulta.has("error_code")
+) {
+    simbolo.textContent = "❌";
+    titulo.textContent = "Enlace no válido";
+    mensaje.textContent =
+        "El enlace expiró o ya fue utilizado. Solicita uno nuevo desde FLASH PRO.";
+
+} else if (tipo === "recovery" && token) {
+    simbolo.textContent = "🔐";
+    titulo.textContent = "Restablecer contraseña";
+    mensaje.textContent =
+        "Escribe y confirma tu nueva contraseña.";
+    formulario.hidden = false;
+
+} else if (token && tipo === "signup") {
+    simbolo.textContent = "✅";
+    titulo.textContent = "Confirmación procesada";
+    mensaje.textContent =
+        "Regresa a FLASH PRO e inicia sesión para comprobar tu cuenta.";
+
+} else if (consulta.has("code")) {
+    titulo.textContent = "Verificación pendiente";
+    mensaje.textContent =
+        "Este enlace requiere completar la verificación desde la aplicación.";
+}
+
+formulario.addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const clave = document.getElementById("clave").value;
+    const confirmar =
+        document.getElementById("confirmar").value;
+
+    if (clave.length < 8) {
+        mensaje.textContent =
+            "La contraseña debe tener mínimo 8 caracteres.";
+        return;
+    }
+
+    if (clave !== confirmar) {
+        mensaje.textContent =
+            "Las contraseñas no coinciden.";
+        return;
+    }
+
+    if (!token || tipo !== "recovery") {
+        mensaje.textContent =
+            "Solicita un nuevo enlace de recuperación.";
+        return;
+    }
+
+    guardar.disabled = true;
+    guardar.textContent = "Guardando...";
+
+    try {
+        const respuesta = await fetch(
+            SUPABASE_URL + "/auth/v1/user",
+            {
+                method: "PUT",
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Authorization": "Bearer " + token,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    password: clave
+                })
+            }
+        );
+
+        if (!respuesta.ok) {
+            throw new Error("No se pudo actualizar");
+        }
+
+        formulario.reset();
+        formulario.hidden = true;
+        simbolo.textContent = "✅";
+        titulo.textContent = "Contraseña actualizada";
+        mensaje.textContent =
+            "Tu contraseña fue cambiada correctamente. Ya puedes regresar a FLASH PRO e iniciar sesión.";
+
+    } catch (error) {
+        mensaje.textContent =
+            "No se pudo cambiar la contraseña. Verifica tu conexión o solicita un nuevo enlace.";
+    } finally {
+        guardar.disabled = false;
+        guardar.textContent = "Cambiar contraseña";
+    }
+});
 </script>
+
 </body>
 </html>
